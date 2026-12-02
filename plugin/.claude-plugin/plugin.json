@@ -2,7 +2,7 @@
   "name": "blitz-cloud",
   "displayName": "blitz.cloud",
   "description": "Host apps in the EU from your assistant: App Store, Docker, GitHub or your own code without GitHub, databases, logs.",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "author": {
     "name": "BlitzWorks",
     "url": "https://blitz.cloud"

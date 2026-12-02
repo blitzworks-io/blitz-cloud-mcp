@@ -33,7 +33,15 @@ Then run `/mcp`, pick `blitz` and sign in.
 /plugin install blitz-cloud@blitz-cloud-mcp
 ```
 
-This also adds a skill that knows how to deploy an app and give you its address.
+This also adds skills for a first deploy, for a GitHub repository, and for moving an app from Heroku, Render or Vercel.
+
+**Skills for other agents** (Codex, Cursor and others that read skills):
+
+```sh
+npx skills add blitzworks-io/blitz-cloud-mcp
+```
+
+This needs Node.js 22.20 or newer. The skills are plain markdown in [`plugin/skills`](plugin/skills); read them before you install. They still need the MCP server connected as shown here.
 
 **Codex**: add to `~/.codex/config.toml`, then run `codex mcp login blitz`
 
