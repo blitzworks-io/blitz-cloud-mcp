@@ -37,7 +37,7 @@ Heroku is a trademark of its owner. This skill is not made or endorsed by Heroku
 3. Config vars. The person exports the app's config vars from Heroku. You set each name with `env_set` (names and values from the person's own paste). Do not echo values back. Restart once at the end with `apps_restart` (asks first).
 4. Database. Ask the person to take a new Heroku Postgres backup and download the file. Then:
    1. `dbs_create` with engine postgresql and a name. Wait until `dbs_list` shows it online.
-   2. `dbs_import_start` with the database, the file name and the exact size in bytes. It returns an upload link valid for 3 hours. The person sends the file to that link from the machine that has it, as the raw request body of an HTTP PUT (not a form); tell them how to do that on their computer, using only the link from the answer. The file never passes through the chat.
+   2. `dbs_import_start` with the database, the file name and the exact size in bytes. It returns an upload link valid for 3 hours. The person sends the file to that link from the machine that has it, as the raw request body of an HTTP PUT (not a form); tell them how to do that on their computer, using only the link from the answer, and check that the upload succeeded. The file never passes through the chat.
    3. `dbs_import_finish` with the database and the upload value. Repeat until it says done. The database must be empty (or the person chooses to replace tables, which keeps an undo copy). The dump must come from PostgreSQL 17 or older. If it is refused, the message says why.
    4. `dbs_connect` database and app. This restarts the app.
 5. Check. `apps_get`, `logs_tail`, `dbs_tables` (see that the tables arrived). Ask the person to click through the app.
@@ -64,11 +64,11 @@ Heroku is a trademark of its owner. This skill is not made or endorsed by Heroku
 
 Say these to the person before you promise anything. Do not work around them.
 
-- There is no built-in cron or scheduler. A schedule has to run inside a background worker (APScheduler, node-cron, Laravel schedule:work).
+- There is no built-in cron or scheduler. A schedule has to run inside a background worker (APScheduler, node-cron, Laravel's scheduler).
 - No GPUs. No wildcard custom domains (one name at a time). No preview environment per pull request.
 - Free apps sleep after 30 minutes without a visit and wake only when a person opens them in a browser. Calls from other services, API clients, uptime monitors and bots polling over HTTP do not wake them. Anything that must answer around the clock needs a Pro app, or Pro with the app kept awake (`apps_update` `keepAwake`).
 - Free plan: one background worker or bot at a time, stopped after 24 hours without a sign-in, deploy or dashboard visit. Pro and Pro apps keep them running.
-- A domain bought elsewhere is served only with Pro or a Pro app (`domains_own_add` can register it before paying). Mail ports 587 and 465 are closed on the free plan.
+- A domain bought elsewhere is served only with Pro or a Pro app (`domains_own_add` can add it before paying). Mail ports 587 and 465 are closed on the free plan.
 - Databases have no public address. On Pro and Business a PostgreSQL database can be opened to the person's own computer through their private network (`dbs_private_access`). Not on the free plan.
 - MongoDB is not offered. PostgreSQL 17, MariaDB 11.4 and Redis (served by Valkey 8) are. No pgvector, no PostGIS.
 - There is no public REST API. The MCP server and the blitz command line tool are the interface.

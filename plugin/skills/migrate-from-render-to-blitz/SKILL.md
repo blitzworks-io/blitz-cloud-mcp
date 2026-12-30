@@ -34,7 +34,7 @@ Render is a trademark of its owner. This skill is not made or endorsed by Render
 2. Deploy each service. Web service or worker from GitHub: see the deploy-github-repo-to-blitz skill. Workers: `apps_update` `worker: true` (asks first). Render's start command goes into `startCommand` if the stack's recipe would not guess it.
 3. Variables: the person pastes them to you; `env_set` each. Do not echo values. Environment groups shared by several services must be set on each app.
 4. Disk: find the mount path in the blueprint file or the Render dashboard, then `apps_update` `keepFolder` (restarts the app). To move existing files, the person archives the disk and you use `files_upload_start` / `files_upload_finish` (owner of the account only).
-5. Postgres: ask the person to export the database themselves in PostgreSQL's custom dump format, without ownership, using version 17 tools or older. The old connection string stays with them. Then `dbs_create`, `dbs_import_start` (exact byte size), the person sends the file to the returned upload link as the raw request body of an HTTP PUT (not a form; tell them how to do that on their computer, using only the link from the answer), `dbs_import_finish`, `dbs_connect`. The database must be empty.
+5. Postgres: ask the person to export the database themselves in PostgreSQL's custom dump format, without ownership, using version 17 tools or older. The old connection string stays with them. Then `dbs_create`, `dbs_import_start` (exact byte size), the person sends the file to the returned upload link as the raw request body of an HTTP PUT (not a form; tell them how to do that on their computer, using only the link from the answer, and check that the upload succeeded), `dbs_import_finish`, `dbs_connect`. The database must be empty.
 6. Check with `apps_get`, `logs_tail`, `dbs_tables`.
 7. Domain: Pro or a Pro app. `domains_own_add`, DNS records at the person's DNS host, `domains_own_check`, `domains_own_connect`.
 8. Leave Render running until traffic moved. The person deletes it, not you.
@@ -55,11 +55,11 @@ Same order as always: `apps_diagnose`, `builds_get`, `logs_tail`. A service that
 
 Say these to the person before you promise anything. Do not work around them.
 
-- There is no built-in cron or scheduler. A schedule has to run inside a background worker (APScheduler, node-cron, Laravel schedule:work).
+- There is no built-in cron or scheduler. A schedule has to run inside a background worker (APScheduler, node-cron, Laravel's scheduler).
 - No GPUs. No wildcard custom domains (one name at a time). No preview environment per pull request.
 - Free apps sleep after 30 minutes without a visit and wake only when a person opens them in a browser. Calls from other services, API clients, uptime monitors and bots polling over HTTP do not wake them. Anything that must answer around the clock needs a Pro app, or Pro with the app kept awake (`apps_update` `keepAwake`).
 - Free plan: one background worker or bot at a time, stopped after 24 hours without a sign-in, deploy or dashboard visit. Pro and Pro apps keep them running.
-- A domain bought elsewhere is served only with Pro or a Pro app (`domains_own_add` can register it before paying). Mail ports 587 and 465 are closed on the free plan.
+- A domain bought elsewhere is served only with Pro or a Pro app (`domains_own_add` can add it before paying). Mail ports 587 and 465 are closed on the free plan.
 - Databases have no public address. On Pro and Business a PostgreSQL database can be opened to the person's own computer through their private network (`dbs_private_access`). Not on the free plan.
 - MongoDB is not offered. PostgreSQL 17, MariaDB 11.4 and Redis (served by Valkey 8) are. No pgvector, no PostGIS.
 - There is no public REST API. The MCP server and the blitz command line tool are the interface.
