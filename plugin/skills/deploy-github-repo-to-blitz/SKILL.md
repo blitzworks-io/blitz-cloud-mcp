@@ -1,6 +1,6 @@
 ---
 name: deploy-github-repo-to-blitz
-description: Put a GitHub repository online on blitz.cloud (EU hosting, free plan) and return its live address. Use when the person says deploy, host or put online this repo, wants a bot, API or web app from GitHub running, asks for EU or free hosting for a GitHub project, or when a deploy to blitz.cloud failed and needs diagnosing. Needs the blitz MCP server (https://mcp.blitz.cloud/mcp).
+description: Put a GitHub repository online on blitz.cloud (EU hosting, free plan) and return its live address. Use when the person says deploy, host or put online this repo, wants a bot, API or web app from GitHub running, asks for EU or free hosting for a GitHub project, or when a deploy to blitz.cloud failed and needs diagnosing. Needs the blitz MCP server.
 ---
 
 # Deploy a GitHub repository to blitz.cloud
@@ -9,7 +9,7 @@ Uses the `blitz` MCP tools. No Dockerfile is needed for common stacks (Node.js, 
 
 ## Before you start
 
-1. If the `blitz` tools are missing, tell the person to connect the server: `claude mcp add --transport http blitz --scope user https://mcp.blitz.cloud/mcp` then `/mcp` and sign in (Codex: `codex mcp add blitz --url https://mcp.blitz.cloud/mcp`). Signing in is a browser step. Never ask for or invent an API key.
+1. If the `blitz` tools are missing, ask the person to connect the [blitz MCP server](https://mcp.blitz.cloud/mcp) as a remote HTTP server in their assistant and to sign in. The [setup guide](https://blitz.cloud/docs/ai-assistants/) shows how for each assistant. Signing in is a browser step. Never ask for or invent an API key.
 2. Call `account_status` first. It says which account you act for, its plan, and every step still missing (confirmed email, account address, GitHub for private repositories), each with the tool or link for it.
 3. Account address missing: ask the person for the name they want, check it with `address_check`, and claim it with `address_claim` only after they chose. Never pick it for them. The address is public and can be renamed once every 14 days.
 
@@ -19,7 +19,7 @@ Uses the `blitz` MCP tools. No Dockerfile is needed for common stacks (Node.js, 
 2. Monorepo or several Dockerfiles: `apps_branches` and `apps_dockerfiles` list them. Pass `folder`, `branch` or `dockerfile` to the deploy.
 3. Ask for the app name and the address label if the person has not given them (`address_check` with `forApp: true` checks a label). Then call `apps_deploy_github` with `repo` (owner/name), `name`, `address` and, when needed, `branch`, `folder`, `dockerfile`, `startCommand`, `env`. It answers at once while the build runs for several minutes.
 4. Secrets and settings: `env_set` (one name and value per call, 64 at most, values up to 4096 characters). Never write secrets into files or the repository. A new value takes effect on the next start; `apps_restart` (asks first) applies it now.
-5. Database: `dbs_create` (engine postgresql, mariadb or redis), then `dbs_connect` with the database and the app. That fills `DATABASE_URL` and restarts the app. An app has one database and a database serves one app.
+5. Database: `dbs_create` (engine postgresql, mariadb or redis), then `dbs_connect` with the database and the app. That gives the app its DATABASE_URL and restarts it. An app has one database and a database serves one app.
 6. Follow the build: `builds_list`, then `builds_get` for the log. When it is done, `apps_get` shows status and address. Read the app's own output with `logs_tail` (add previous output after a crash).
 7. Report the live address, the build result and the last log lines. Say once what happens when nobody visits (free apps sleep after 30 minutes).
 8. Later pushes to the branch deploy by themselves when GitHub is connected. Turn that off with `apps_update` `deployOnPush: false` and use `builds_start` to deploy on request.
@@ -47,14 +47,14 @@ A bot or worker has no web page. Deploy it, then `apps_update` with `worker: tru
 
 Say these to the person before you promise anything. Do not work around them.
 
-- There is no built-in cron or scheduler. A schedule has to run inside a background worker (APScheduler, node-cron, Laravel schedule:work).
+- There is no built-in cron or scheduler. A schedule has to run inside a background worker (APScheduler, node-cron, Laravel's scheduler).
 - No GPUs. No wildcard custom domains (one name at a time). No preview environment per pull request.
-- Free apps sleep after 30 minutes without a visit and wake only when a person opens them in a browser. Webhooks, API clients, uptime monitors and bots polling over HTTP do not wake them. Anything that must answer around the clock needs a Pro app, or Pro with the app kept awake (`apps_update` `keepAwake`).
+- Free apps sleep after 30 minutes without a visit and wake only when a person opens them in a browser. Calls from other services, API clients, uptime monitors and bots polling over HTTP do not wake them. Anything that must answer around the clock needs a Pro app, or Pro with the app kept awake (`apps_update` `keepAwake`).
 - Free plan: one background worker or bot at a time, stopped after 24 hours without a sign-in, deploy or dashboard visit. Pro and Pro apps keep them running.
-- A domain bought elsewhere needs Pro or a Pro app. Mail ports 587 and 465 are closed on the free plan.
+- A domain bought elsewhere is served only with Pro or a Pro app (`domains_own_add` can add it before paying). Mail ports 587 and 465 are closed on the free plan.
 - Databases have no public address. On Pro and Business a PostgreSQL database can be opened to the person's own computer through their private network (`dbs_private_access`). Not on the free plan.
 - MongoDB is not offered. PostgreSQL 17, MariaDB 11.4 and Redis (served by Valkey 8) are. No pgvector, no PostGIS.
-- There is no public REST API. The MCP server and the `blitz` command are the interface.
+- There is no public REST API. The MCP server and the blitz command line tool are the interface.
 - Environment variables reach the app when it starts and take effect on the next start.
 - Never quote a price from memory. Call `plans_list` or `usage_get` and read it from there.
 - Never pay or charge anything. `checkout_*` tools only return a link the person opens and pays on.
